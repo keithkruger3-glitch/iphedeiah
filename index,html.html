@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IPHEDEIAH</title>
+  <script>
+    document.write('<scr' + 'ipt src="https://cdn.jsdelivr.' + 'net/npm/@supabase/supabase-js@2"></scr' + 'ipt>');
+  </script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background-color: #131314;
+      color: #e3e3e3;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    header { padding: 28px 36px; }
+    .brand-title {
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: 3px;
+      background: linear-gradient(135deg, #f6d365 0%, #d4af37 50%, #aa7c11 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      display: inline-block;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      user-select: none;
+    }
+    .brand-title:hover {
+      background: #ffffff;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 12px rgba(255, 255, 255, 0.85));
+      transform: scale(1.03);
+    }
+    .side-menu {
+      position: fixed;
+      top: 0; left: -260px; width: 240px; height: 100vh;
+      background-color: #18191a;
+      border-right: 1px solid rgba(212, 175, 55, 0.35);
+      box-shadow: 10px 0 30px rgba(0, 0, 0, 0.7);
+      padding: 28px 20px;
+      transition: left 0.3s ease;
+      z-index: 900;
+      display: flex; flex-direction: column; gap: 14px;
+    }
+    .side-menu.open { left: 0; }
+    .menu-header {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 16px; padding-bottom: 12px;
+      border-bottom: 1px solid rgba(212, 175, 55, 0.2);
+    }
+    .menu-header span { color: #d4af37; font-size: 13px; letter-spacing: 2px; text-transform: uppercase; font-weight: bold; }
+    .menu-close { background: none; border: none; color: #888; font-size: 20px; cursor: pointer; }
+    .menu-close:hover { color: #ffffff; }
+    .filter-tab {
+      background: transparent;
+      border: 1px solid rgba(212, 175, 55, 0.25);
+      color: #e3e3e3; padding: 12px 16px; border-radius: 12px;
+      text-align: left; font-size: 14px; cursor: pointer; transition: 0.25s;
+    }
+    .filter-tab:hover { border-color: #ffffff; color: #ffffff; box-shadow: 0 0 12px rgba(255, 255, 255, 0.2); }
+    .filter-tab.active { background: rgba(212, 175, 55, 0.15); border-color: #d4af37; color: #f6d365; font-weight: bold; }
+    main { flex: 1; display: flex; justify-content: center; align-items: center; padding: 20px 5% 60px; }
+    .box-container {
+      display: flex; flex-direction: row; flex-wrap: wrap;
+      justify-content: center; align-items: center; gap: 28px;
+      width: 100%; max-width: 1120px;
+    }
+    .photo-box {
+      width: 320px; height: 380px;
+      background-color: #1e1f20; border-radius: 24px; overflow: hidden;
+      border: 2px solid #d4af37;
+      box-shadow: 0 0 15px rgba(212, 175, 55, 0.2), 0 12px 30px rgba(0, 0, 0, 0.5);
+      transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+      cursor: pointer; position: relative;
+      display: flex; justify-content: center; align-items: center;
+    }
+    .photo-box.has-media { height: auto; max-height: 520px; background-color: transparent; }
+    .photo-box:hover {
+      transform: translateY(-6px); border-color: #f6d365;
+      box-shadow: 0 0 22px rgba(246, 211, 101, 0.45), 0 12px 30px rgba(0, 0, 0, 0.6);
+    }
+    .placeholder { text-align: center; color: rgba(212, 175, 55, 0.7); pointer-events: none; padding: 20px; }
+    .photo-box:hover .placeholder { color: #f6d365; }
+    .placeholder span { display: block; font-size: 36px; font-weight: 300; margin-bottom: 6px; }
+    .placeholder p { font-size: 13px; letter-spacing: 1px; }
+    .media-preview { width: 100%; height: auto; max-height: 520px; object-fit: contain; display: none; border-radius: 21px; }
+    .box-actions { position: absolute; top: 12px; right: 12px; display: flex; gap: 6px; opacity: 0; transition: 0.2s; z-index: 5; }
+    .photo-box.has-media:hover .box-actions { opacity: 1; }
+    .action-btn {
+      background: rgba(19, 19, 20, 0.85); color: #f6d365;
+      border: 1px solid rgba(212, 175, 55, 0.5); padding: 5px 11px;
+      border-radius: 20px; font-size: 12px; cursor: pointer;
+    }
+    .delete-btn:hover { background: #ff4d4d; border-color: #ff4d4d; color: white; }
+    input[type="file"] { display: none; }
+    .lightbox {
+      display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(10, 10, 11, 0.92); backdrop-filter: blur(8px);
+      z-index: 1000; justify-content: center; align-items: center; padding: 40px;
+    }
+    .lightbox.active { display: flex; }
+    .lightbox-content { max-width: 90vw; max-height: 88vh; border-radius: 16px; border: 2px solid #d4af37; display: none; }
+    .close-btn {
+      position: fixed; top: 25px; right: 35px; font-size: 32px; font-weight: bold;
+      color: #f6d365; background: rgba(30, 31, 32, 0.8);
+      border: 1px solid rgba(212, 175, 55, 0.4); width: 48px; height: 48px;
+      border-radius: 50%; cursor: pointer; display: flex; justify-content: center; align-items: center; z-index: 1001;
+    }
+    .close-btn:hover { background: #d4af37; color: #131314; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand-title" id="brand-btn" onclick="toggleMenu(event)">IPHEDEIAH</div>
+  </header>
+  <aside class="side-menu" id="side-menu">
+    <div class="menu-header">
+      <span>Filter View</span>
+      <button class="menu-close" onclick="closeMenu()">✕</button>
+    </div>
+    <button class="filter-tab active" onclick="setFilter('all', this)">All Memories</button>
+    <button class="filter-tab" onclick="setFilter('image', this)">Pictures Only</button>
+    <button class="filter-tab" onclick="setFilter('video', this)">Videos Only</button>
+  </aside>
+  <main>
+    <div class="box-container" id="gallery"></div>
+  </main>
+
+  <div class="lightbox" id="lightbox" onclick="closeLightbox(event)">
+    <button class="close-btn" onclick="forceCloseLightbox()">✕</button>
+    <img class="lightbox-content" id="lightbox-img" alt="Enlarged Memory">
+    <video class="lightbox-content" id="lightbox-vid" controls autoplay playsinline></video>
+  </div>
+
+  <script>
+    const CLOUDINARY_CLOUD_NAME = "vcnc3chw";
+    const CLOUDINARY_UPLOAD_PRESET = "iphedeiah";
+    const SUPABASE_URL = ["https://", "ocqwzhgebyldozupvfuj", ".supabase.co"].join("");
+    const SUPABASE_ANON_KEY = "sb_publishable_3E241svHNewJetP1j3J8Bw_YsWVJWoF";
+
+    let db = null;
+    if (window.supabase) {
+      db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    }
+
+    const gallery = document.getElementById('gallery');
+    const sideMenu = document.getElementById('side-menu');
+    let boxCounter = 0;
+    let currentFilter = 'all';
+
+    function toggleMenu(e) { e.stopPropagation(); sideMenu.classList.toggle('open'); }
+    function closeMenu() { sideMenu.classList.remove('open'); }
+    document.addEventListener('click', (e) => {
+      if (sideMenu.classList.contains('open') && !sideMenu.contains(e.target) && e.target.id !== 'brand-btn') closeMenu();
+    });
+
+    function setFilter(type, btn) {
+      currentFilter = type;
+      document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+      btn.classList.add('active');
+      applyFilter();
+      closeMenu();
+    }
+
+    function applyFilter() {
+      document.querySelectorAll('.photo-box').forEach(box => {
+        const mediaType = box.getAttribute('data-type');
+        if (!mediaType || currentFilter === 'all' || mediaType === currentFilter) {
+          box.style.display = 'flex';
+        } else {
+          box.style.display = 'none';
+        }
+      });
+    }
+
+    function createBox(item = null) {
+      boxCounter++;
+      const id = boxCounter;
+      const box = document.createElement('div');
+      box.className = 'photo-box';
+      box.id = `box-${id}`;
+      box.onclick = () => handleBoxClick(id);
+
+      box.innerHTML = `
+        <div class="box-actions">
+          <button class="action-btn delete-btn" onclick="deleteBox(event, ${id}, ${item ? item.id : 'null'})">Delete</button>
+        </div>
+        <div class="placeholder" id="placeholder-${id}">
+          <span>+</span>
+          <p id="status-${id}">Add Photo / Video</p>
+        </div>
+        <img class="media-preview" id="img-${id}">
+        <video class="media-preview" id="vid-${id}" controls playsinline></video>
+        <input type="file" id="file-${id}" accept="image/*,video/*" onchange="handleUpload(event, ${id})">
+      `;
+      gallery.appendChild(box);
+
+      if (item) {
+        box.classList.add('has-media');
+        box.setAttribute('data-type', item.type);
+        box.querySelector('.placeholder').style.display = 'none';
+        if (item.type === 'image') {
+          const img = box.querySelector('img');
+          img.src = item.url;
+          img.style.display = 'block';
+        } else {
+          const vid = box.querySelector('video');
+          vid.src = item.url;
+          vid.style.display = 'block';
+        }
+      }
+      applyFilter();
+    }
+
+    function handleBoxClick(id) {
+      const box = document.getElementById(`box-${id}`);
+      const img = document.getElementById(`img-${id}`);
+      if (!box.classList.contains('has-media')) {
+        document.getElementById(`file-${id}`).click();
+        return;
+      }
+      if (img.style.display === 'block') openLightbox(img.src);
+    }
+
+    async function handleUpload(event, id) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      if (file.size > 30 * 1024 * 1024) {
+        alert("File is too large! Please upload photos or videos under 30MB.");
+        return;
+      }
+
+      const statusText = document.getElementById(`status-${id}`);
+      statusText.innerText = "Uploading to class cloud...";
+
+      const formData = new FormData();
+      formData.append("file", file);
+      formData.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
+
+      try {
+        const uploadUrl = ["https://api.", "cloudinary", ".com/v1_1/", CLOUDINARY_CLOUD_NAME, "/auto/upload"].join("");
+        const res = await fetch(uploadUrl, {
+          method: "POST",
+          body: formData
+        });
+        const data = await res.json();
+        if (!data.secure_url) throw new Error("Cloudinary upload failed");
+
+        const mediaType = file.type.startsWith('video/') ? 'video' : 'image';
+        if (!db) throw new Error("Supabase not loaded");
+
+        const { error } = await db
+          .from('gallery')
+          .insert([{ url: data.secure_url, type: mediaType }]);
+
+        if (error) throw error;
+        loadGallery();
+      } catch (err) {
+        console.error(err);
+        statusText.innerText = "Error: " + (err.message || "Check SQL table");
+      }
+    }
+
+    async function deleteBox(event, boxId, dbId) {
+      event.stopPropagation();
+      if (!dbId || !confirm("Delete this memory for everyone?")) return;
+      if (db) {
+        await db.from('gallery').delete().eq('id', dbId);
+      }
+      loadGallery();
+    }
+
+    function openLightbox(src) {
+      const lightbox = document.getElementById('lightbox');
+      const lbImg = document.getElementById('lightbox-img');
+      lightbox.classList.add('active');
+      lbImg.src = src;
+      lbImg.style.display = 'block';
+    }
+
+    function closeLightbox(e) { if (e.target.id === 'lightbox') forceCloseLightbox(); }
+    function forceCloseLightbox() { document.getElementById('lightbox').classList.remove('active'); }
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { forceCloseLightbox(); closeMenu(); } });
+
+    async function loadGallery() {
+      gallery.innerHTML = '';
+      boxCounter = 0;
+      if (db) {
+        try {
+          const { data } = await db.from('gallery').select('*').order('id', { ascending: true });
+          if (data) data.forEach(item => createBox(item));
+        } catch (err) { console.error(err); }
+      }
+      createBox();
+    }
+
+    window.onload = loadGallery;
+  </script>
+</body>
+</html>
