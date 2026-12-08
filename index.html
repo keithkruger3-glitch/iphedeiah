@@ -98,7 +98,7 @@
     .photo-box:hover .placeholder { color: #f6d365; }
     .placeholder span { display: block; font-size: 36px; font-weight: 300; margin-bottom: 6px; }
     .placeholder p { font-size: 13px; letter-spacing: 1px; }
-    .media-preview { width: 100%; height: auto; max-height: 520px; object-fit: contain; display: none; border-radius: 21px; }
+        .media-preview { width: 100%; height: auto; max-height: 520px; object-fit: contain; display: none; border-radius: 21px; }
     .box-actions { position: absolute; top: 12px; right: 12px; display: flex; gap: 6px; opacity: 0; transition: 0.2s; z-index: 5; }
     .photo-box.has-media:hover .box-actions { opacity: 1; }
     .action-btn {
@@ -128,6 +128,14 @@
       border-radius: 50%; cursor: pointer; display: flex; justify-content: center; align-items: center; z-index: 1002;
     }
     .close-btn:hover { background: #d4af37; color: #131314; }
+    .mute-pill {
+      position: fixed; top: 24px; left: 28px;
+      background: rgba(30, 31, 32, 0.9); border: 1.5px solid #d4af37;
+      color: #f6d365; padding: 8px 16px; border-radius: 999px;
+      font-size: 13px; font-weight: 700; cursor: pointer; z-index: 1105;
+      display: none; align-items: center; gap: 6px;
+    }
+    .mute-pill:hover { background: #d4af37; color: #131314; }
     .lightbox-controls {
       position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
       display: flex; gap: 12px; background: rgba(24, 25, 26, 0.9);
@@ -136,8 +144,8 @@
     }
     .lb-btn {
       background: #1a1b1d; border: 1.5px solid #d4af37;
-      color: #f6d365; padding: 10px 20px; border-radius: 999px;
-      font-size: 14px; font-weight: 700; cursor: pointer; transition: 0.2s;
+      color: #f6d365; padding: 10px 18px; border-radius: 999px;
+      font-size: 13px; font-weight: 700; cursor: pointer; transition: 0.2s;
       text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
     }
     .lb-btn:hover { background: #d4af37; color: #131314; }
@@ -166,13 +174,13 @@
       background: linear-gradient(135deg, #fff3b0 0%, #f6d365 50%, #d4af37 100%);
       -webkit-background-clip: text; -webkit-text-fill-color: transparent;
     }
-    .admin-bar { margin-top: 24px; display: none; gap: 10px; flex-wrap: wrap; justify-content: center; }
+    .admin-bar { margin-top: 24px; display: none; gap: 10px; flex-wrap: wrap; justify-content: center; max-width: 460px; }
     .admin-bar.revealed { display: flex; }
     .deck-wrapper { position: relative; width: 320px; height: 430px; margin: 6px auto 34px; perspective: 1000px; z-index: 10; }
     .wrapped-card {
       position: absolute; top: 0; left: 0; width: 100%; height: 100%;
       background: #1a1b1d; border: 2px solid #d4af37; border-radius: 26px;
-      padding: 16px; display: flex; flex-direction: column; justify-content: space-between;
+      padding: 18px; display: flex; flex-direction: column; justify-content: space-between;
       box-shadow: 0 14px 32px rgba(0, 0, 0, 0.75);
       transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
       user-select: none; cursor: pointer;
@@ -180,13 +188,18 @@
     .wrapped-card.swiped { transform: translateX(130%) rotate(18deg) !important; opacity: 0; pointer-events: none; }
     .card-rank-badge {
       align-self: flex-start; background: linear-gradient(135deg, #f6d365, #d4af37);
-      color: #131314; font-weight: 900; font-size: 14px; padding: 5px 14px; border-radius: 999px; letter-spacing: 1px;
+      color: #131314; font-weight: 900; font-size: 13px; padding: 5px 14px; border-radius: 999px; letter-spacing: 1px;
     }
     .card-img-wrap {
       width: 100%; height: 290px; border-radius: 16px; overflow: hidden;
       background: #111; display: flex; align-items: center; justify-content: center; margin: 8px 0;
     }
     .card-img-wrap img { width: 100%; height: 100%; object-fit: cover; }
+    .letter-box {
+      flex: 1; display: flex; align-items: center; justify-content: center;
+      padding: 16px; font-size: 16px; line-height: 1.6; color: #f5ebd1;
+      overflow-y: auto; white-space: pre-wrap; font-style: italic;
+    }
     .card-views { font-size: 16px; font-weight: 700; color: #f6d365; letter-spacing: 0.5px; }
     .card-sub { font-size: 12px; color: #aaa; }
     .deck-controls { position: relative; z-index: 50; display: flex; gap: 14px; justify-content: center; align-items: center; }
@@ -198,7 +211,7 @@
     .next-card-btn:hover { transform: scale(1.06); }
   </style>
 </head>
-  <body>
+<body>
   <header>
     <div class="brand-title" id="brand-btn" onclick="toggleMenu(event)">IPHEDEIAH</div>
   </header>
@@ -227,6 +240,7 @@
   </div>
 
   <div class="wrapped-modal" id="wrapped-modal">
+    <button class="mute-pill" id="mute-pill" onclick="toggleMute()">🔊 Sound On</button>
     <button class="close-btn" onclick="closeWrapped()">✕</button>
     <div class="wrapped-header-title" ondblclick="toggleAdminSecret()">✨ IPHEDEIAH WRAPPED</div>
 
@@ -235,8 +249,12 @@
         <div class="pill-timer" id="countdown-text">Loading timer...</div>
       </div>
       <div class="admin-bar" id="secret-admin-bar">
-        <button class="lb-btn" onclick="adminPreviewWrapped()">👁 Admin Preview</button>
-        <button class="lb-btn" onclick="adminChangeDate()">📅 Edit Date</button>
+        <button class="lb-btn" onclick="adminPreviewWrapped()">👁 Preview</button>
+        <button class="lb-btn" onclick="adminChangeDate()">📅 Date</button>
+        <button class="lb-btn" id="upload-song-btn" onclick="triggerSongUpload()">🎵 Upload Song</button>
+        <button class="lb-btn" onclick="adminSetStartTime()">⏱ Start Time</button>
+        <button class="lb-btn" onclick="adminEditMessage()">💌 Final Message</button>
+        <input type="file" id="song-file-input" accept="audio/*,video/*" onchange="handleSongUpload(event)">
       </div>
     </div>
 
@@ -247,6 +265,7 @@
         <button class="next-card-btn" id="next-card-btn" onclick="handlePrimaryDeckBtn()">Next →</button>
       </div>
     </div>
+    <audio id="wrapped-audio" loop playsinline></audio>
   </div>
 
   <script>
@@ -266,6 +285,9 @@
     let boxCounter = 0;
     let currentFilter = 'all';
     let unlockDateStr = '2027-03-20';
+    let songUrl = '';
+    let songStartSec = 0;
+    let finalMessageText = '';
     let countdownInterval = null;
 
     function toggleMenu(e) { e.stopPropagation(); sideMenu.classList.toggle('open'); }
@@ -294,7 +316,6 @@
         }
       });
     }
-
     function createBox(item = null) {
       boxCounter++;
       const id = boxCounter;
@@ -333,6 +354,7 @@
       }
       applyFilter();
     }
+
     async function handleBoxClick(id, item) {
       const box = document.getElementById(`box-${id}`);
       const img = document.getElementById(`img-${id}`);
@@ -406,18 +428,25 @@
       document.getElementById('secret-admin-bar').classList.toggle('revealed');
     }
 
-    async function fetchUnlockDate() {
+    async function fetchSettings() {
       if (!db) return;
       try {
-        const { data } = await db.from('settings').select('value').eq('key', 'unlock_date').single();
-        if (data && data.value) unlockDateStr = data.value;
+        const { data } = await db.from('settings').select('*');
+        if (data) {
+          data.forEach(row => {
+            if (row.key === 'unlock_date') unlockDateStr = row.value;
+            if (row.key === 'song_url') songUrl = row.value;
+            if (row.key === 'song_start') songStartSec = parseFloat(row.value) || 0;
+            if (row.key === 'final_message') finalMessageText = row.value;
+          });
+        }
       } catch (e) {}
     }
 
     async function openWrapped() {
       closeMenu();
       document.getElementById('secret-admin-bar').classList.remove('revealed');
-      await fetchUnlockDate();
+      await fetchSettings();
       document.getElementById('wrapped-modal').classList.add('active');
 
       const targetTime = new Date(unlockDateStr + "T00:00:00").getTime();
@@ -431,9 +460,11 @@
     function closeWrapped() {
       document.getElementById('wrapped-modal').classList.remove('active');
       if (countdownInterval) clearInterval(countdownInterval);
+      stopWrappedAudio();
     }
 
     function showLockedCountdown(targetTime) {
+      stopWrappedAudio();
       document.getElementById('wrapped-deck-view').style.display = 'none';
       document.getElementById('wrapped-locked-view').style.display = 'block';
 
@@ -477,17 +508,123 @@
         return;
       }
       unlockDateStr = newDate;
-      if (db) {
-        await db.from('settings').upsert([{ key: 'unlock_date', value: newDate }]);
-      }
+      if (db) await db.from('settings').upsert([{ key: 'unlock_date', value: newDate }]);
       openWrapped();
     }
+    function triggerSongUpload() {
+      const pw = prompt("Enter Admin Password to upload song:");
+      if (pw !== ADMIN_PASSWORD) {
+        if (pw !== null) alert("Wrong password!");
+        return;
+      }
+      document.getElementById('song-file-input').click();
+    }
+
+    async function handleSongUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const btn = document.getElementById('upload-song-btn');
+      btn.innerText = "⏳ Uploading...";
+
+      const formData = new FormData();
+      formData.append("file", file);
+      formData.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
+
+      try {
+        const uploadUrl = ["https://api.", "cloudinary", ".com/v1_1/", CLOUDINARY_CLOUD_NAME, "/auto/upload"].join("");
+        const res = await fetch(uploadUrl, { method: "POST", body: formData });
+        const data = await res.json();
+        if (!data.secure_url) throw new Error("Upload failed");
+
+        let audioUrl = data.secure_url.replace(/\.[^/.]+$/, ".mp3");
+        songUrl = audioUrl;
+
+        if (db) await db.from('settings').upsert([{ key: 'song_url', value: audioUrl }]);
+        btn.innerText = "✅ Song Saved!";
+        setTimeout(() => { btn.innerText = "🎵 Upload Song"; }, 2500);
+      } catch (err) {
+        alert("Song upload failed. Try a smaller audio or video clip!");
+        btn.innerText = "🎵 Upload Song";
+      }
+    }
+
+    async function adminSetStartTime() {
+      const pw = prompt("Enter Admin Password to set song start time:");
+      if (pw !== ADMIN_PASSWORD) {
+        if (pw !== null) alert("Wrong password!");
+        return;
+      }
+      const secStr = prompt("Enter start time in seconds (example: 45 for 0:45, or 90 for 1:30):", songStartSec);
+      if (secStr === null || isNaN(parseFloat(secStr))) return;
+      songStartSec = Math.max(0, parseFloat(secStr));
+      if (db) await db.from('settings').upsert([{ key: 'song_start', value: String(songStartSec) }]);
+      alert("Song will now start at " + songStartSec + " seconds!");
+    }
+
+    async function adminEditMessage() {
+      const pw = prompt("Enter Admin Password to edit Final Message:");
+      if (pw !== ADMIN_PASSWORD) {
+        if (pw !== null) alert("Wrong password!");
+        return;
+      }
+      const msg = prompt("Enter your final message to everyone (leave blank to hide):", finalMessageText);
+      if (msg === null) return;
+      finalMessageText = msg.trim();
+      if (db) await db.from('settings').upsert([{ key: 'final_message', value: finalMessageText }]);
+      alert("Final message saved!");
+    }
+
+    function startWrappedAudio() {
+      const audio = document.getElementById('wrapped-audio');
+      const mutePill = document.getElementById('mute-pill');
+      if (!songUrl) {
+        mutePill.style.display = 'none';
+        return;
+      }
+      audio.src = songUrl;
+      audio.muted = false;
+      mutePill.style.display = 'inline-flex';
+      mutePill.innerText = "🔊 Sound On";
+
+      audio.onloadedmetadata = () => {
+        if (songStartSec > 0 && songStartSec < audio.duration) {
+          audio.currentTime = songStartSec;
+        }
+        audio.play().catch(() => {
+          mutePill.innerText = "🔇 Tap to Unmute";
+        });
+      };
+      audio.load();
+    }
+
+    function stopWrappedAudio() {
+      const audio = document.getElementById('wrapped-audio');
+      const mutePill = document.getElementById('mute-pill');
+      audio.pause();
+      audio.currentTime = 0;
+      mutePill.style.display = 'none';
+    }
+
+    function toggleMute() {
+      const audio = document.getElementById('wrapped-audio');
+      const mutePill = document.getElementById('mute-pill');
+      if (audio.paused) {
+        audio.muted = false;
+        audio.play();
+        mutePill.innerText = "🔊 Sound On";
+      } else {
+        audio.muted = !audio.muted;
+        mutePill.innerText = audio.muted ? "🔇 Muted" : "🔊 Sound On";
+      }
+    }
+
     async function showWrappedDeck() {
       document.getElementById('wrapped-locked-view').style.display = 'none';
       document.getElementById('wrapped-deck-view').style.display = 'block';
+      startWrappedAudio();
 
       const deck = document.getElementById('card-deck');
-      deck.innerHTML = '<p style="color:#d4af37; padding-top:180px;">Loading Top 10...</p>';
+      deck.innerHTML = '<p style="color:#d4af37; padding-top:180px;">Loading Wrapped...</p>';
 
       if (!db) return;
       const { data } = await db
@@ -502,7 +639,11 @@
         return;
       }
 
-      topPhotos = data.map((item, idx) => ({ ...item, rank: idx + 1 })).reverse();
+      let cards = data.map((item, idx) => ({ ...item, rank: idx + 1, isLetter: false })).reverse();
+      if (finalMessageText) {
+        cards.unshift({ isLetter: true, text: finalMessageText });
+      }
+      topPhotos = cards;
       renderDeck();
     }
 
@@ -511,7 +652,7 @@
       deck.innerHTML = '';
       currentCardIndex = 0;
 
-      topPhotos.forEach((photo, idx) => {
+      topPhotos.forEach((item, idx) => {
         const card = document.createElement('div');
         card.className = 'wrapped-card';
         card.id = `wcard-${idx}`;
@@ -525,25 +666,36 @@
         const yOffset = Math.min(depth * 4, 14);
         card.style.transform = `translateY(${yOffset}px) rotate(${tilt}deg)`;
 
-        const isCrown = photo.rank === 1;
-        card.innerHTML = `
-          <div class="card-rank-badge">${isCrown ? '👑 #1 MOST VIEWED' : '#' + photo.rank + ' MOST VIEWED'}</div>
-          <div class="card-img-wrap"><img src="${photo.url}" alt="Rank ${photo.rank}"></div>
-          <div>
-            <div class="card-views">${photo.views || 0} Views</div>
-            <div class="card-sub">${isCrown ? 'Class Favorite Memory' : 'Tap card or Next to reveal #' + (photo.rank - 1)}</div>
-          </div>
-        `;
+        if (item.isLetter) {
+          card.innerHTML = `
+            <div class="card-rank-badge">💌 A FINAL NOTE</div>
+            <div class="letter-box">${item.text}</div>
+            <div class="card-sub">IPHEDEIAH Forever</div>
+          `;
+        } else {
+          const isCrown = item.rank === 1;
+          const nextHint = isCrown
+            ? (finalMessageText ? 'Tap Next for a Final Note' : 'Class Favorite Memory')
+            : 'Tap card or Next to reveal #' + (item.rank - 1);
+
+          card.innerHTML = `
+            <div class="card-rank-badge">${isCrown ? '👑 #1 MOST VIEWED' : '#' + item.rank + ' MOST VIEWED'}</div>
+            <div class="card-img-wrap"><img src="${item.url}" alt="Rank ${item.rank}"></div>
+            <div>
+              <div class="card-views">${item.views || 0} Views</div>
+              <div class="card-sub">${nextHint}</div>
+            </div>
+          `;
+        }
         deck.appendChild(card);
       });
 
       updateDeckControls();
     }
-
     function handlePrimaryDeckBtn() {
       const remaining = topPhotos.length - 1 - currentCardIndex;
       if (remaining <= 0) {
-        renderDeck(); // Replay when at #1
+        renderDeck();
       } else {
         nextCard();
       }
@@ -565,8 +717,6 @@
 
     function prevCard() {
       if (currentCardIndex <= 0) return;
-
-      // Tilt the current top card back slightly behind
       const currTopIdx = topPhotos.length - 1 - currentCardIndex;
       const currTopCard = document.getElementById(`wcard-${currTopIdx}`);
       if (currTopCard) currTopCard.style.transform = 'translateY(4px) rotate(2.5deg)';
@@ -588,12 +738,7 @@
       const remaining = topPhotos.length - 1 - currentCardIndex;
 
       prevBtn.disabled = currentCardIndex === 0;
-
-      if (remaining <= 0) {
-        nextBtn.innerText = "↺ Replay";
-      } else {
-        nextBtn.innerText = "Next →";
-      }
+      nextBtn.innerText = remaining <= 0 ? "↺ Replay" : "Next →";
     }
 
     const lightboxEl = document.getElementById('lightbox');
