@@ -531,19 +531,18 @@
       formData.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
 
       try {
-        const uploadUrl = ["https://api.", "cloudinary", ".com/v1_1/", CLOUDINARY_CLOUD_NAME, "/auto/upload"].join("");
+        const uploadUrl = ["https://api.", "cloudinary", ".com/v1_1/", CLOUDINARY_CLOUD_NAME, "/video/upload"].join("");
         const res = await fetch(uploadUrl, { method: "POST", body: formData });
         const data = await res.json();
-        if (!data.secure_url) throw new Error("Upload failed");
+        if (!data.secure_url) throw new Error(data.error ? data.error.message : "Upload failed");
 
-        let audioUrl = data.secure_url.replace(/\.[^/.]+$/, ".mp3");
-        songUrl = audioUrl;
+        songUrl = data.secure_url;
 
-        if (db) await db.from('settings').upsert([{ key: 'song_url', value: audioUrl }]);
+        if (db) await db.from('settings').upsert([{ key: 'song_url', value: songUrl }]);
         btn.innerText = "✅ Song Saved!";
         setTimeout(() => { btn.innerText = "🎵 Upload Song"; }, 2500);
       } catch (err) {
-        alert("Song upload failed. Try a smaller audio or video clip!");
+        alert("Upload failed: " + err.message);
         btn.innerText = "🎵 Upload Song";
       }
     }
