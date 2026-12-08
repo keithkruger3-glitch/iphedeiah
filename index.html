@@ -132,7 +132,7 @@
       position: fixed; top: 24px; left: 28px;
       background: rgba(30, 31, 32, 0.9); border: 1.5px solid #d4af37;
       color: #f6d365; padding: 8px 16px; border-radius: 999px;
-      font-size: 13px; font-weight: 700; cursor: pointer; z-index: 1105;
+      font-size: 13px; font-weight: 700; cursor: pointer; z-index: 1115;
       display: none; align-items: center; gap: 6px;
     }
     .mute-pill:hover { background: #d4af37; color: #131314; }
@@ -172,9 +172,9 @@
       position: absolute; font-size: 28px; pointer-events: none;
       animation: burstFly 1.1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
-    /* Off-white tilted memory note stickers */
+    /* Off-white tilted memory note stickers - always on top and unobstructed */
     .note-sticker {
-      position: absolute;
+      position: fixed;
       background: #fcfaf2;
       color: #18181b;
       font-family: 'Georgia', 'Times New Roman', serif;
@@ -182,16 +182,17 @@
       font-weight: 700;
       font-size: 13px;
       letter-spacing: 0.3px;
-      padding: 8px 16px;
-      border-radius: 4px;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(212, 175, 55, 0.35);
-      z-index: 1104;
+      padding: 9px 16px;
+      border-radius: 5px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.75), 0 0 0 1.5px rgba(212, 175, 55, 0.45);
+      z-index: 1112;
       pointer-events: none;
+      white-space: nowrap;
       animation: stickerPop 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
     @keyframes stickerPop {
       0% { opacity: 0; transform: scale(0.75) rotate(0deg); }
-      100% { opacity: 0.96; transform: scale(1) rotate(var(--tilt)); }
+      100% { opacity: 0.98; transform: scale(1) rotate(var(--tilt)); }
     }
     @keyframes floatParticle {
       0%, 100% { transform: translateY(0px) rotate(0deg) scale(1); opacity: 0.75; }
@@ -290,6 +291,7 @@
 
   <div class="wrapped-modal" id="wrapped-modal">
     <div class="fx-layer" id="fx-layer"></div>
+    <div id="sticker-layer"></div>
     <button class="mute-pill" id="mute-pill" onclick="toggleMute()">🔊 Sound On</button>
     <button class="close-btn" onclick="closeWrapped()">✕</button>
     <div class="wrapped-header-title" ondblclick="toggleAdminSecret()">✨ IPHEDEIAH WRAPPED</div>
@@ -510,6 +512,7 @@
     function closeWrapped() {
       document.getElementById('wrapped-modal').classList.remove('active');
       document.getElementById('fx-layer').innerHTML = '';
+      document.getElementById('sticker-layer').innerHTML = '';
       if (countdownInterval) clearInterval(countdownInterval);
       stopWrappedAudio();
     }
@@ -517,6 +520,7 @@
     function showLockedCountdown(targetTime) {
       stopWrappedAudio();
       document.getElementById('fx-layer').innerHTML = '';
+      document.getElementById('sticker-layer').innerHTML = '';
       document.getElementById('wrapped-deck-view').style.display = 'none';
       document.getElementById('wrapped-locked-view').style.display = 'block';
 
@@ -670,9 +674,9 @@
     }
     const CARD_THEMES = [
       { emoji: "🌹", bg: "radial-gradient(circle at center, #2d0d12 0%, #0a0a0b 100%)", notes: ["best section ever", "core memory 🤍"] },
-      { emoji: "🦋", bg: "radial-gradient(circle at center, #211033 0%, #0a0a0b 100%)", notes: ["unmatched chaos", "main character moment"] },
+      { emoji: "🦋", bg: "radial-gradient(circle at center, #211033 0%, #0a0a0b 100%)", notes: ["unmatched chaos", "main character era"] },
       { emoji: "🌸", bg: "radial-gradient(circle at center, #2b1322 0%, #0a0a0b 100%)", notes: ["you had to be there", "no skipping class"] },
-      { emoji: "✨", bg: "radial-gradient(circle at center, #241d0f 0%, #0a0a0b 100%)", notes: ["pure comedy", "iconic era"] },
+      { emoji: "✨", bg: "radial-gradient(circle at center, #241d0f 0%, #0a0a0b 100%)", notes: ["pure comedy", "iconic days"] },
       { emoji: "💫", bg: "radial-gradient(circle at center, #111c2e 0%, #0a0a0b 100%)", notes: ["never forgetting this", "solid 10/10"] },
       { emoji: "🔥", bg: "radial-gradient(circle at center, #2b150b 0%, #0a0a0b 100%)", notes: ["peak iphedeiah", "legendary day"] },
       { emoji: "💛", bg: "radial-gradient(circle at center, #261f0d 0%, #0a0a0b 100%)", notes: ["forever grateful", "always fam"] },
@@ -683,7 +687,9 @@
     function applyCardAtmosphere(stepIndex, item, triggerMorph = false) {
       const modal = document.getElementById('wrapped-modal');
       const fxLayer = document.getElementById('fx-layer');
+      const stickerLayer = document.getElementById('sticker-layer');
       fxLayer.innerHTML = '';
+      stickerLayer.innerHTML = '';
 
       let theme = CARD_THEMES[stepIndex % CARD_THEMES.length];
       if (item && !item.isLetter && item.rank === 1) {
@@ -702,7 +708,7 @@
 
       modal.style.background = theme.bg;
 
-      // 14 subtle floating emojis around the borders
+      // 14 subtle floating emojis around the outer edges
       for (let i = 0; i < 14; i++) {
         const p = document.createElement('div');
         p.className = 'fx-particle';
@@ -718,23 +724,35 @@
         fxLayer.appendChild(p);
       }
 
-      // 2 asymmetrical tilted off-white note stickers on opposite sides
+      // 2 asymmetrical tilted off-white note stickers - placed cleanly outside the card
       if (theme.notes && theme.notes.length >= 2) {
+        const isMobile = window.innerWidth < 740;
+
         const leftNote = document.createElement('div');
         leftNote.className = 'note-sticker';
         leftNote.innerText = `"${theme.notes[0]}"`;
-        leftNote.style.left = 'max(14px, calc(50% - 275px))';
-        leftNote.style.top = (stepIndex % 2 === 0 ? '26%' : '58%');
-        leftNote.style.setProperty('--tilt', (stepIndex % 2 === 0 ? '-7deg' : '-5deg'));
-        fxLayer.appendChild(leftNote);
+        if (isMobile) {
+          leftNote.style.left = '14px';
+          leftNote.style.top = '11%';
+        } else {
+          leftNote.style.right = 'calc(50% + 190px)';
+          leftNote.style.top = (stepIndex % 2 === 0 ? '26%' : '58%');
+        }
+        leftNote.style.setProperty('--tilt', (stepIndex % 2 === 0 ? '-6deg' : '-4deg'));
+        stickerLayer.appendChild(leftNote);
 
         const rightNote = document.createElement('div');
         rightNote.className = 'note-sticker';
         rightNote.innerText = `"${theme.notes[1]}"`;
-        rightNote.style.right = 'max(14px, calc(50% - 275px))';
-        rightNote.style.top = (stepIndex % 2 === 0 ? '62%' : '28%');
-        rightNote.style.setProperty('--tilt', (stepIndex % 2 === 0 ? '6deg' : '8deg'));
-        fxLayer.appendChild(rightNote);
+        if (isMobile) {
+          rightNote.style.right = '14px';
+          rightNote.style.top = '78%';
+        } else {
+          rightNote.style.left = 'calc(50% + 190px)';
+          rightNote.style.top = (stepIndex % 2 === 0 ? '62%' : '28%');
+        }
+        rightNote.style.setProperty('--tilt', (stepIndex % 2 === 0 ? '5deg' : '7deg'));
+        stickerLayer.appendChild(rightNote);
       }
 
       // Morph burst when flipping cards
