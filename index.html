@@ -512,17 +512,18 @@
       openWrapped();
     }
     function triggerSongUpload() {
-      const pw = prompt("Enter Admin Password to upload song:");
-      if (pw !== ADMIN_PASSWORD) {
-        if (pw !== null) alert("Wrong password!");
-        return;
-      }
       document.getElementById('song-file-input').click();
     }
 
     async function handleSongUpload(event) {
       const file = event.target.files[0];
       if (!file) return;
+      const pw = prompt("Enter Admin Password to save song:");
+      if (pw !== ADMIN_PASSWORD) {
+        if (pw !== null) alert("Wrong password!");
+        event.target.value = "";
+        return;
+      }
       const btn = document.getElementById('upload-song-btn');
       btn.innerText = "⏳ Uploading...";
 
