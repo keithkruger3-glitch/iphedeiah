@@ -139,6 +139,9 @@
   </div>
 
   <script>
+    // CHANGE THIS TO YOUR OWN SECRET DELETE PASSWORD:
+    const ADMIN_DELETE_PASSWORD = "ashcalivarjane";
+
     const CLOUDINARY_CLOUD_NAME = "vcnc3chw";
     const CLOUDINARY_UPLOAD_PRESET = "iphedeiah";
     const SUPABASE_URL = ["https://", "ocqwzhgebyldozupvfuj", ".supabase.co"].join("");
@@ -270,7 +273,14 @@
 
     async function deleteBox(event, boxId, dbId) {
       event.stopPropagation();
-      if (!dbId || !confirm("Delete this memory for everyone?")) return;
+      if (!dbId) return;
+
+      const enteredPassword = prompt("Admin Password required to delete:");
+      if (enteredPassword !== ADMIN_DELETE_PASSWORD) {
+        if (enteredPassword !== null) alert("Wrong password! Only the admin can delete memories.");
+        return;
+      }
+
       if (db) {
         await db.from('gallery').delete().eq('id', dbId);
       }
