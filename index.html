@@ -172,7 +172,6 @@
       position: absolute; font-size: 28px; pointer-events: none;
       animation: burstFly 1.1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
-    /* Off-white tilted memory note stickers - always on top and unobstructed */
     .note-sticker {
       position: fixed;
       background: #fcfaf2;
@@ -382,11 +381,11 @@
         </div>
         <div class="placeholder" id="placeholder-${id}">
           <span>+</span>
-          <p id="status-${id}">Add Photo / Video</p>
+          <p id="status-${id}">Add Photos / Videos</p>
         </div>
         <img class="media-preview" id="img-${id}">
         <video class="media-preview" id="vid-${id}" controls playsinline></video>
-        <input type="file" id="file-${id}" accept="image/*,video/*" onchange="handleUpload(event, ${id})">
+        <input type="file" id="file-${id}" accept="image/*,video/*" multiple onchange="handleUpload(event, ${id})">
       `;
       gallery.appendChild(box);
 
@@ -425,39 +424,51 @@
     }
 
     async function handleUpload(event, id) {
-      const file = event.target.files[0];
-      if (!file) return;
-
-      if (file.size > 30 * 1024 * 1024) {
-        alert("File is too large! Please upload photos or videos under 30MB.");
-        return;
-      }
+      const files = Array.from(event.target.files);
+      if (!files.length) return;
 
       const statusText = document.getElementById(`status-${id}`);
-      statusText.innerText = "Uploading to class cloud...";
+      const uploadUrl = ["https://api.", "cloudinary", ".com/v1_1/", CLOUDINARY_CLOUD_NAME, "/auto/upload"].join("");
+      let uploadedCount = 0;
 
-      const formData = new FormData();
-      formData.append("file", file);
-      formData.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
+      for (let i = 0; i < files.length; i++) {
+        const file = files[i];
+        if (file.size > 30 * 1024 * 1024) {
+          alert(`Skipped "${file.name}" because it is over 30MB.`);
+          continue;
+        }
 
-      try {
-        const uploadUrl = ["https://api.", "cloudinary", ".com/v1_1/", CLOUDINARY_CLOUD_NAME, "/auto/upload"].join("");
-        const res = await fetch(uploadUrl, { method: "POST", body: formData });
-        const data = await res.json();
-        if (!data.secure_url) throw new Error("Cloudinary upload failed");
+        statusText.innerText = files.length > 1
+          ? `Uploading ${i + 1} of ${files.length}...`
+          : "Uploading to class cloud...";
 
-        const mediaType = file.type.startsWith('video/') ? 'video' : 'image';
-        if (!db) throw new Error("Supabase not loaded");
+        const formData = new FormData();
+        formData.append("file", file);
+        formData.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
 
-        const { error } = await db
-          .from('gallery')
-          .insert([{ url: data.secure_url, type: mediaType, views: 0 }]);
+        try {
+          const res = await fetch(uploadUrl, { method: "POST", body: formData });
+          const data = await res.json();
+          if (!data.secure_url) throw new Error("Cloudinary upload failed");
 
-        if (error) throw error;
+          const mediaType = file.type.startsWith('video/') ? 'video' : 'image';
+          if (!db) throw new Error("Supabase not loaded");
+
+          const { error } = await db
+            .from('gallery')
+            .insert([{ url: data.secure_url, type: mediaType, views: 0 }]);
+
+          if (error) throw error;
+          uploadedCount++;
+        } catch (err) {
+          console.error(err);
+        }
+      }
+
+      if (uploadedCount > 0) {
         loadGallery();
-      } catch (err) {
-        console.error(err);
-        statusText.innerText = "Error: " + (err.message || "Check SQL table");
+      } else {
+        statusText.innerText = "Add Photos / Videos";
       }
     }
 
@@ -708,7 +719,6 @@
 
       modal.style.background = theme.bg;
 
-      // 14 subtle floating emojis around the outer edges
       for (let i = 0; i < 14; i++) {
         const p = document.createElement('div');
         p.className = 'fx-particle';
@@ -724,7 +734,6 @@
         fxLayer.appendChild(p);
       }
 
-      // 2 asymmetrical tilted off-white note stickers - placed cleanly outside the card
       if (theme.notes && theme.notes.length >= 2) {
         const isMobile = window.innerWidth < 740;
 
@@ -755,7 +764,6 @@
         stickerLayer.appendChild(rightNote);
       }
 
-      // Morph burst when flipping cards
       if (triggerMorph) {
         for (let b = 0; b < 14; b++) {
           const burst = document.createElement('div');
