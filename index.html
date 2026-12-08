@@ -135,12 +135,13 @@
       border-radius: 30px; z-index: 1002; box-shadow: 0 8px 25px rgba(0,0,0,0.6);
     }
     .lb-btn {
-      background: transparent; border: 1px solid rgba(212, 175, 55, 0.4);
-      color: #f6d365; padding: 6px 16px; border-radius: 20px;
-      font-size: 13px; font-weight: 600; cursor: pointer; transition: 0.2s;
+      background: #1a1b1d; border: 1.5px solid #d4af37;
+      color: #f6d365; padding: 10px 20px; border-radius: 999px;
+      font-size: 14px; font-weight: 700; cursor: pointer; transition: 0.2s;
       text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
     }
     .lb-btn:hover { background: #d4af37; color: #131314; }
+    .lb-btn:disabled { opacity: 0.35; cursor: not-allowed; pointer-events: none; }
     .wrapped-modal {
       display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
       background: rgba(10, 10, 11, 0.96); backdrop-filter: blur(12px);
@@ -150,7 +151,7 @@
     .wrapped-modal.active { display: flex; }
     .wrapped-header-title {
       font-size: 14px; letter-spacing: 4px; color: #d4af37;
-      text-transform: uppercase; margin-bottom: 22px; font-weight: 700;
+      text-transform: uppercase; margin-bottom: 18px; font-weight: 700;
       cursor: default; user-select: none;
     }
     .gold-pill {
@@ -167,13 +168,14 @@
     }
     .admin-bar { margin-top: 24px; display: none; gap: 10px; flex-wrap: wrap; justify-content: center; }
     .admin-bar.revealed { display: flex; }
-    .deck-wrapper { position: relative; width: 320px; height: 450px; margin: 10px auto 24px; perspective: 1000px; }
+    .deck-wrapper { position: relative; width: 320px; height: 430px; margin: 6px auto 34px; perspective: 1000px; z-index: 10; }
     .wrapped-card {
       position: absolute; top: 0; left: 0; width: 100%; height: 100%;
       background: #1a1b1d; border: 2px solid #d4af37; border-radius: 26px;
       padding: 16px; display: flex; flex-direction: column; justify-content: space-between;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.75);
-      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease; user-select: none;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.75);
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
+      user-select: none; cursor: pointer;
     }
     .wrapped-card.swiped { transform: translateX(130%) rotate(18deg) !important; opacity: 0; pointer-events: none; }
     .card-rank-badge {
@@ -181,19 +183,19 @@
       color: #131314; font-weight: 900; font-size: 14px; padding: 5px 14px; border-radius: 999px; letter-spacing: 1px;
     }
     .card-img-wrap {
-      width: 100%; height: 300px; border-radius: 16px; overflow: hidden;
-      background: #111; display: flex; align-items: center; justify-content: center; margin: 10px 0;
+      width: 100%; height: 290px; border-radius: 16px; overflow: hidden;
+      background: #111; display: flex; align-items: center; justify-content: center; margin: 8px 0;
     }
     .card-img-wrap img { width: 100%; height: 100%; object-fit: cover; }
     .card-views { font-size: 16px; font-weight: 700; color: #f6d365; letter-spacing: 0.5px; }
-    .card-sub { font-size: 12px; color: #888; }
-    .deck-controls { display: flex; gap: 12px; justify-content: center; align-items: center; }
+    .card-sub { font-size: 12px; color: #aaa; }
+    .deck-controls { position: relative; z-index: 50; display: flex; gap: 14px; justify-content: center; align-items: center; }
     .next-card-btn {
-      background: linear-gradient(135deg, #f6d365, #d4af37); color: #131314; border: none; padding: 12px 28px;
-      border-radius: 999px; font-weight: 800; font-size: 14px; cursor: pointer; letter-spacing: 1px;
-      box-shadow: 0 6px 20px rgba(212, 175, 55, 0.4); transition: transform 0.2s;
+      background: linear-gradient(135deg, #f6d365, #d4af37); color: #131314; border: none; padding: 11px 28px;
+      border-radius: 999px; font-weight: 900; font-size: 14px; cursor: pointer; letter-spacing: 1px;
+      box-shadow: 0 4px 18px rgba(212, 175, 55, 0.5); transition: transform 0.2s;
     }
-    .next-card-btn:hover { transform: scale(1.05); }
+    .next-card-btn:hover { transform: scale(1.06); }
   </style>
 </head>
   <body>
@@ -241,8 +243,8 @@
     <div id="wrapped-deck-view" style="display:none;">
       <div class="deck-wrapper" id="card-deck"></div>
       <div class="deck-controls">
-        <button class="lb-btn" onclick="resetDeck()">↺ Replay</button>
-        <button class="next-card-btn" id="next-card-btn" onclick="nextCard()">Next Card →</button>
+        <button class="lb-btn" id="prev-card-btn" onclick="prevCard()">← Prev</button>
+        <button class="next-card-btn" id="next-card-btn" onclick="handlePrimaryDeckBtn()">Next →</button>
       </div>
     </div>
   </div>
@@ -514,9 +516,13 @@
         card.className = 'wrapped-card';
         card.id = `wcard-${idx}`;
         card.style.zIndex = idx + 1;
+        card.onclick = () => {
+          if (topPhotos.length - 1 - currentCardIndex > 0) nextCard();
+        };
+
         const depth = topPhotos.length - 1 - idx;
         const tilt = depth === 0 ? 0 : (depth % 2 === 0 ? -2.5 : 2.5);
-        const yOffset = Math.min(depth * 4, 16);
+        const yOffset = Math.min(depth * 4, 14);
         card.style.transform = `translateY(${yOffset}px) rotate(${tilt}deg)`;
 
         const isCrown = photo.rank === 1;
@@ -525,13 +531,22 @@
           <div class="card-img-wrap"><img src="${photo.url}" alt="Rank ${photo.rank}"></div>
           <div>
             <div class="card-views">${photo.views || 0} Views</div>
-            <div class="card-sub">${isCrown ? 'Class Favorite Memory' : 'Tap Next to reveal #' + (photo.rank - 1)}</div>
+            <div class="card-sub">${isCrown ? 'Class Favorite Memory' : 'Tap card or Next to reveal #' + (photo.rank - 1)}</div>
           </div>
         `;
         deck.appendChild(card);
       });
 
-      updateNextBtn();
+      updateDeckControls();
+    }
+
+    function handlePrimaryDeckBtn() {
+      const remaining = topPhotos.length - 1 - currentCardIndex;
+      if (remaining <= 0) {
+        renderDeck(); // Replay when at #1
+      } else {
+        nextCard();
+      }
     }
 
     function nextCard() {
@@ -545,20 +560,39 @@
       const newTopCard = document.getElementById(`wcard-${newTopIdx}`);
       if (newTopCard) newTopCard.style.transform = 'translateY(0px) rotate(0deg)';
 
-      updateNextBtn();
+      updateDeckControls();
     }
 
-    function resetDeck() { renderDeck(); }
+    function prevCard() {
+      if (currentCardIndex <= 0) return;
 
-    function updateNextBtn() {
-      const btn = document.getElementById('next-card-btn');
+      // Tilt the current top card back slightly behind
+      const currTopIdx = topPhotos.length - 1 - currentCardIndex;
+      const currTopCard = document.getElementById(`wcard-${currTopIdx}`);
+      if (currTopCard) currTopCard.style.transform = 'translateY(4px) rotate(2.5deg)';
+
+      currentCardIndex--;
+      const restoredIdx = topPhotos.length - 1 - currentCardIndex;
+      const restoredCard = document.getElementById(`wcard-${restoredIdx}`);
+      if (restoredCard) {
+        restoredCard.classList.remove('swiped');
+        restoredCard.style.transform = 'translateY(0px) rotate(0deg)';
+      }
+
+      updateDeckControls();
+    }
+
+    function updateDeckControls() {
+      const nextBtn = document.getElementById('next-card-btn');
+      const prevBtn = document.getElementById('prev-card-btn');
       const remaining = topPhotos.length - 1 - currentCardIndex;
+
+      prevBtn.disabled = currentCardIndex === 0;
+
       if (remaining <= 0) {
-        btn.innerText = "👑 #1 Revealed!";
-        btn.style.opacity = "0.6";
+        nextBtn.innerText = "↺ Replay";
       } else {
-        btn.innerText = "Next Card →";
-        btn.style.opacity = "1";
+        nextBtn.innerText = "Next →";
       }
     }
 
