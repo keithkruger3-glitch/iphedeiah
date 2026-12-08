@@ -17,7 +17,7 @@
       display: flex;
       flex-direction: column;
     }
-    header { padding: 28px 36px; }
+    header { padding: 28px 36px; display: flex; justify-content: space-between; align-items: center; }
     .brand-title {
       font-size: 26px;
       font-weight: 700;
@@ -65,6 +65,15 @@
     }
     .filter-tab:hover { border-color: #ffffff; color: #ffffff; box-shadow: 0 0 12px rgba(255, 255, 255, 0.2); }
     .filter-tab.active { background: rgba(212, 175, 55, 0.15); border-color: #d4af37; color: #f6d365; font-weight: bold; }
+    .wrapped-menu-btn {
+      margin-top: auto;
+      background: linear-gradient(135deg, rgba(246, 211, 101, 0.2), rgba(212, 175, 55, 0.08));
+      border: 1.5px solid #d4af37;
+      color: #f6d365;
+      font-weight: bold;
+      text-align: center;
+      box-shadow: 0 0 15px rgba(212, 175, 55, 0.2);
+    }
     main { flex: 1; display: flex; justify-content: center; align-items: center; padding: 20px 5% 60px; }
     .box-container {
       display: flex; flex-direction: row; flex-wrap: wrap;
@@ -110,8 +119,7 @@
       max-width: 90vw; max-height: 82vh;
       border-radius: 16px; border: 2px solid #d4af37;
       display: none; cursor: zoom-in;
-      transform-origin: center center;
-      will-change: transform;
+      transform-origin: center center; will-change: transform;
     }
     .close-btn {
       position: fixed; top: 22px; right: 30px; font-size: 28px; font-weight: bold;
@@ -133,6 +141,57 @@
       text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
     }
     .lb-btn:hover { background: #d4af37; color: #131314; }
+    .wrapped-modal {
+      display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(10, 10, 11, 0.96); backdrop-filter: blur(12px);
+      z-index: 1100; flex-direction: column; justify-content: center; align-items: center;
+      padding: 20px; text-align: center;
+    }
+    .wrapped-modal.active { display: flex; }
+    .wrapped-header-title {
+      font-size: 14px; letter-spacing: 4px; color: #d4af37;
+      text-transform: uppercase; margin-bottom: 18px; font-weight: 700;
+    }
+    .gold-pill {
+      background: linear-gradient(135deg, rgba(246, 211, 101, 0.18), rgba(170, 124, 17, 0.12));
+      border: 2px solid #d4af37; border-radius: 999px; padding: 18px 34px;
+      box-shadow: 0 0 28px rgba(212, 175, 55, 0.35), inset 0 0 12px rgba(246, 211, 101, 0.15);
+      display: inline-flex; flex-direction: column; align-items: center; gap: 6px; max-width: 92vw;
+    }
+    .pill-timer {
+      font-size: 26px; font-weight: 800; letter-spacing: 1px;
+      background: linear-gradient(135deg, #fff3b0 0%, #f6d365 50%, #d4af37 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .pill-sub { font-size: 12px; color: #b8a978; letter-spacing: 1.5px; text-transform: uppercase; }
+    .admin-bar { margin-top: 24px; display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+    .deck-wrapper { position: relative; width: 320px; height: 450px; margin: 10px auto 24px; perspective: 1000px; }
+    .wrapped-card {
+      position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+      background: #1a1b1d; border: 2px solid #d4af37; border-radius: 26px;
+      padding: 16px; display: flex; flex-direction: column; justify-content: space-between;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.75);
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease; user-select: none;
+    }
+    .wrapped-card.swiped { transform: translateX(130%) rotate(18deg) !important; opacity: 0; pointer-events: none; }
+    .card-rank-badge {
+      align-self: flex-start; background: linear-gradient(135deg, #f6d365, #d4af37);
+      color: #131314; font-weight: 900; font-size: 14px; padding: 5px 14px; border-radius: 999px; letter-spacing: 1px;
+    }
+    .card-img-wrap {
+      width: 100%; height: 300px; border-radius: 16px; overflow: hidden;
+      background: #111; display: flex; align-items: center; justify-content: center; margin: 10px 0;
+    }
+    .card-img-wrap img { width: 100%; height: 100%; object-fit: cover; }
+    .card-views { font-size: 16px; font-weight: 700; color: #f6d365; letter-spacing: 0.5px; }
+    .card-sub { font-size: 12px; color: #888; }
+    .deck-controls { display: flex; gap: 12px; justify-content: center; align-items: center; }
+    .next-card-btn {
+      background: linear-gradient(135deg, #f6d365, #d4af37); color: #131314; border: none; padding: 12px 28px;
+      border-radius: 999px; font-weight: 800; font-size: 14px; cursor: pointer; letter-spacing: 1px;
+      box-shadow: 0 6px 20px rgba(212, 175, 55, 0.4); transition: transform 0.2s;
+    }
+    .next-card-btn:hover { transform: scale(1.05); }
   </style>
 </head>
   <body>
@@ -147,6 +206,7 @@
     <button class="filter-tab active" onclick="setFilter('all', this)">All Memories</button>
     <button class="filter-tab" onclick="setFilter('image', this)">Pictures Only</button>
     <button class="filter-tab" onclick="setFilter('video', this)">Videos Only</button>
+    <button class="filter-tab wrapped-menu-btn" onclick="openWrapped()">✨ IPHEDEIAH Wrapped</button>
   </aside>
 
   <main>
@@ -162,10 +222,32 @@
     </div>
   </div>
 
-  <script>
-    // CHANGE THIS TO YOUR OWN SECRET DELETE PASSWORD:
-    const ADMIN_DELETE_PASSWORD = "ashcalivarjane";
+  <div class="wrapped-modal" id="wrapped-modal">
+    <button class="close-btn" onclick="closeWrapped()">✕</button>
+    <div class="wrapped-header-title">✨ IPHEDEIAH WRAPPED • TOP 10 PICTURES</div>
 
+    <div id="wrapped-locked-view" style="display:none;">
+      <div class="gold-pill">
+        <div class="pill-timer" id="countdown-text">Loading timer...</div>
+        <div class="pill-sub" id="unlock-date-label">Unlocks March 20, 2027</div>
+      </div>
+      <div class="admin-bar">
+        <button class="lb-btn" onclick="adminPreviewWrapped()">👁 Admin Preview</button>
+        <button class="lb-btn" onclick="adminChangeDate()">📅 Edit Date</button>
+      </div>
+    </div>
+
+    <div id="wrapped-deck-view" style="display:none;">
+      <div class="deck-wrapper" id="card-deck"></div>
+      <div class="deck-controls">
+        <button class="lb-btn" onclick="resetDeck()">↺ Replay</button>
+        <button class="next-card-btn" id="next-card-btn" onclick="nextCard()">Next Card →</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const ADMIN_PASSWORD = "iphedeiah123";
     const CLOUDINARY_CLOUD_NAME = "vcnc3chw";
     const CLOUDINARY_UPLOAD_PRESET = "iphedeiah";
     const SUPABASE_URL = ["https://", "ocqwzhgebyldozupvfuj", ".supabase.co"].join("");
@@ -180,6 +262,8 @@
     const sideMenu = document.getElementById('side-menu');
     let boxCounter = 0;
     let currentFilter = 'all';
+    let unlockDateStr = '2027-03-20';
+    let countdownInterval = null;
 
     function toggleMenu(e) { e.stopPropagation(); sideMenu.classList.toggle('open'); }
     function closeMenu() { sideMenu.classList.remove('open'); }
@@ -189,7 +273,9 @@
 
     function setFilter(type, btn) {
       currentFilter = type;
-      document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.filter-tab').forEach(t => {
+        if (!t.classList.contains('wrapped-menu-btn')) t.classList.remove('active');
+      });
       btn.classList.add('active');
       applyFilter();
       closeMenu();
@@ -212,7 +298,7 @@
       const box = document.createElement('div');
       box.className = 'photo-box';
       box.id = `box-${id}`;
-      box.onclick = () => handleBoxClick(id);
+      box.onclick = () => handleBoxClick(id, item);
 
       box.innerHTML = `
         <div class="box-actions">
@@ -244,15 +330,21 @@
       }
       applyFilter();
     }
-
-    function handleBoxClick(id) {
+    async function handleBoxClick(id, item) {
       const box = document.getElementById(`box-${id}`);
       const img = document.getElementById(`img-${id}`);
       if (!box.classList.contains('has-media')) {
         document.getElementById(`file-${id}`).click();
         return;
       }
-      if (img.style.display === 'block') openLightbox(img.src);
+      if (img.style.display === 'block') {
+        openLightbox(img.src);
+        if (db && item && item.id) {
+          const newViews = (item.views || 0) + 1;
+          item.views = newViews;
+          await db.from('gallery').update({ views: newViews }).eq('id', item.id);
+        }
+      }
     }
 
     async function handleUpload(event, id) {
@@ -273,10 +365,7 @@
 
       try {
         const uploadUrl = ["https://api.", "cloudinary", ".com/v1_1/", CLOUDINARY_CLOUD_NAME, "/auto/upload"].join("");
-        const res = await fetch(uploadUrl, {
-          method: "POST",
-          body: formData
-        });
+        const res = await fetch(uploadUrl, { method: "POST", body: formData });
         const data = await res.json();
         if (!data.secure_url) throw new Error("Cloudinary upload failed");
 
@@ -285,7 +374,7 @@
 
         const { error } = await db
           .from('gallery')
-          .insert([{ url: data.secure_url, type: mediaType }]);
+          .insert([{ url: data.secure_url, type: mediaType, views: 0 }]);
 
         if (error) throw error;
         loadGallery();
@@ -298,18 +387,179 @@
     async function deleteBox(event, boxId, dbId) {
       event.stopPropagation();
       if (!dbId) return;
+      const pw = prompt("Admin Password required to delete:");
+      if (pw !== ADMIN_PASSWORD) {
+        if (pw !== null) alert("Wrong password!");
+        return;
+      }
+      if (db) await db.from('gallery').delete().eq('id', dbId);
+      loadGallery();
+    }
 
-      const enteredPassword = prompt("Admin Password required to delete:");
-      if (enteredPassword !== ADMIN_DELETE_PASSWORD) {
-        if (enteredPassword !== null) alert("Wrong password! Only the admin can delete memories.");
+    let topPhotos = [];
+    let currentCardIndex = 0;
+
+    async function fetchUnlockDate() {
+      if (!db) return;
+      try {
+        const { data } = await db.from('settings').select('value').eq('key', 'unlock_date').single();
+        if (data && data.value) unlockDateStr = data.value;
+      } catch (e) {}
+    }
+
+    async function openWrapped() {
+      closeMenu();
+      await fetchUnlockDate();
+      document.getElementById('wrapped-modal').classList.add('active');
+
+      const targetTime = new Date(unlockDateStr + "T00:00:00").getTime();
+      if (Date.now() >= targetTime) {
+        showWrappedDeck();
+      } else {
+        showLockedCountdown(targetTime);
+      }
+    }
+
+    function closeWrapped() {
+      document.getElementById('wrapped-modal').classList.remove('active');
+      if (countdownInterval) clearInterval(countdownInterval);
+    }
+
+    function showLockedCountdown(targetTime) {
+      document.getElementById('wrapped-deck-view').style.display = 'none';
+      document.getElementById('wrapped-locked-view').style.display = 'block';
+
+      const dateObj = new Date(unlockDateStr + "T00:00:00");
+      document.getElementById('unlock-date-label').innerText =
+        "Unlocks " + dateObj.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+
+      const updateClock = () => {
+        const diff = targetTime - Date.now();
+        if (diff <= 0) {
+          clearInterval(countdownInterval);
+          showWrappedDeck();
+          return;
+        }
+        const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+        const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+        const mins = Math.floor((diff / (1000 * 60)) % 60);
+        const secs = Math.floor((diff / 1000) % 60);
+        document.getElementById('countdown-text').innerText = `${days}d ${hours}h ${mins}m ${secs}s`;
+      };
+      updateClock();
+      if (countdownInterval) clearInterval(countdownInterval);
+      countdownInterval = setInterval(updateClock, 1000);
+    }
+
+    function adminPreviewWrapped() {
+      const pw = prompt("Enter Admin Password to preview Wrapped:");
+      if (pw !== ADMIN_PASSWORD) {
+        if (pw !== null) alert("Wrong password!");
+        return;
+      }
+      if (countdownInterval) clearInterval(countdownInterval);
+      showWrappedDeck();
+    }
+
+    async function adminChangeDate() {
+      const pw = prompt("Enter Admin Password to change unlock date:");
+      if (pw !== ADMIN_PASSWORD) {
+        if (pw !== null) alert("Wrong password!");
+        return;
+      }
+      const newDate = prompt("Enter new unlock date (YYYY-MM-DD):", unlockDateStr);
+      if (!newDate || !/^\d{4}-\d{2}-\d{2}$/.test(newDate)) {
+        if (newDate !== null) alert("Invalid format! Use YYYY-MM-DD (example: 2027-03-20)");
+        return;
+      }
+      unlockDateStr = newDate;
+      if (db) {
+        await db.from('settings').upsert([{ key: 'unlock_date', value: newDate }]);
+      }
+      openWrapped();
+    }
+    async function showWrappedDeck() {
+      document.getElementById('wrapped-locked-view').style.display = 'none';
+      document.getElementById('wrapped-deck-view').style.display = 'block';
+
+      const deck = document.getElementById('card-deck');
+      deck.innerHTML = '<p style="color:#d4af37; padding-top:180px;">Loading Top 10...</p>';
+
+      if (!db) return;
+      const { data } = await db
+        .from('gallery')
+        .select('*')
+        .eq('type', 'image')
+        .order('views', { ascending: false })
+        .limit(10);
+
+      if (!data || data.length === 0) {
+        deck.innerHTML = '<p style="color:#888; padding-top:180px;">No pictures uploaded yet!</p>';
         return;
       }
 
-      if (db) {
-        await db.from('gallery').delete().eq('id', dbId);
-      }
-      loadGallery();
+      topPhotos = data.map((item, idx) => ({ ...item, rank: idx + 1 })).reverse();
+      renderDeck();
     }
+
+    function renderDeck() {
+      const deck = document.getElementById('card-deck');
+      deck.innerHTML = '';
+      currentCardIndex = 0;
+
+      topPhotos.forEach((photo, idx) => {
+        const card = document.createElement('div');
+        card.className = 'wrapped-card';
+        card.id = `wcard-${idx}`;
+        card.style.zIndex = idx + 1;
+        const depth = topPhotos.length - 1 - idx;
+        const tilt = depth === 0 ? 0 : (depth % 2 === 0 ? -2.5 : 2.5);
+        const yOffset = Math.min(depth * 4, 16);
+        card.style.transform = `translateY(${yOffset}px) rotate(${tilt}deg)`;
+
+        const isCrown = photo.rank === 1;
+        card.innerHTML = `
+          <div class="card-rank-badge">${isCrown ? '👑 #1 MOST VIEWED' : '#' + photo.rank + ' MOST VIEWED'}</div>
+          <div class="card-img-wrap"><img src="${photo.url}" alt="Rank ${photo.rank}"></div>
+          <div>
+            <div class="card-views">${photo.views || 0} Views</div>
+            <div class="card-sub">${isCrown ? 'Class Favorite Memory' : 'Tap Next to reveal #' + (photo.rank - 1)}</div>
+          </div>
+        `;
+        deck.appendChild(card);
+      });
+
+      updateNextBtn();
+    }
+
+    function nextCard() {
+      const topIdx = topPhotos.length - 1 - currentCardIndex;
+      if (topIdx <= 0) return;
+      const topCard = document.getElementById(`wcard-${topIdx}`);
+      if (topCard) topCard.classList.add('swiped');
+      currentCardIndex++;
+
+      const newTopIdx = topPhotos.length - 1 - currentCardIndex;
+      const newTopCard = document.getElementById(`wcard-${newTopIdx}`);
+      if (newTopCard) newTopCard.style.transform = 'translateY(0px) rotate(0deg)';
+
+      updateNextBtn();
+    }
+
+    function resetDeck() { renderDeck(); }
+
+    function updateNextBtn() {
+      const btn = document.getElementById('next-card-btn');
+      const remaining = topPhotos.length - 1 - currentCardIndex;
+      if (remaining <= 0) {
+        btn.innerText = "👑 #1 Revealed!";
+        btn.style.opacity = "0.6";
+      } else {
+        btn.innerText = "Next Card →";
+        btn.style.opacity = "1";
+      }
+    }
+
     const lightboxEl = document.getElementById('lightbox');
     const lbImg = document.getElementById('lightbox-img');
     const resetZoomBtn = document.getElementById('reset-zoom-btn');
@@ -325,22 +575,15 @@
       resetZoomBtn.style.display = scale > 1.05 ? 'inline-flex' : 'none';
     }
 
-    function resetZoom() {
-      scale = 1; panX = 0; panY = 0;
-      updateTransform(true);
-    }
+    function resetZoom() { scale = 1; panX = 0; panY = 0; updateTransform(true); }
 
     function zoomAtPoint(targetScale, clientX, clientY, smooth = false) {
       const rect = lbImg.getBoundingClientRect();
-      const imgCenterX = rect.left + rect.width / 2;
-      const imgCenterY = rect.top + rect.height / 2;
-      const offsetX = clientX - imgCenterX;
-      const offsetY = clientY - imgCenterY;
-
+      const offsetX = clientX - (rect.left + rect.width / 2);
+      const offsetY = clientY - (rect.top + rect.height / 2);
       const clampedScale = Math.min(5, Math.max(1, targetScale));
-      if (clampedScale === 1) {
-        panX = 0; panY = 0;
-      } else {
+      if (clampedScale === 1) { panX = 0; panY = 0; }
+      else {
         const ratio = clampedScale / scale;
         panX = panX - offsetX * (ratio - 1);
         panY = panY - offsetY * (ratio - 1);
@@ -352,8 +595,7 @@
     lightboxEl.addEventListener('wheel', (e) => {
       if (!lightboxEl.classList.contains('active')) return;
       e.preventDefault();
-      const zoomFactor = e.deltaY < 0 ? 1.2 : 0.8;
-      zoomAtPoint(scale * zoomFactor, e.clientX, e.clientY, false);
+      zoomAtPoint(scale * (e.deltaY < 0 ? 1.2 : 0.8), e.clientX, e.clientY, false);
     }, { passive: false });
 
     lbImg.addEventListener('dblclick', (e) => {
@@ -365,25 +607,21 @@
     lbImg.addEventListener('mousedown', (e) => {
       if (scale <= 1) return;
       e.preventDefault();
-      isDragging = true;
-      movedDuringDrag = false;
-      startX = e.clientX - panX;
-      startY = e.clientY - panY;
+      isDragging = true; movedDuringDrag = false;
+      startX = e.clientX - panX; startY = e.clientY - panY;
       updateTransform(false);
     });
 
     window.addEventListener('mousemove', (e) => {
       if (!isDragging) return;
       movedDuringDrag = true;
-      panX = e.clientX - startX;
-      panY = e.clientY - startY;
+      panX = e.clientX - startX; panY = e.clientY - startY;
       updateTransform(false);
     });
 
     window.addEventListener('mouseup', () => {
       if (!isDragging) return;
-      isDragging = false;
-      updateTransform(false);
+      isDragging = false; updateTransform(false);
     });
 
     lbImg.addEventListener('touchstart', (e) => {
@@ -399,15 +637,12 @@
           e.preventDefault();
           if (scale > 1.1) resetZoom();
           else zoomAtPoint(2.5, e.touches[0].clientX, e.touches[0].clientY, true);
-          lastTapTime = 0;
-          return;
+          lastTapTime = 0; return;
         }
         lastTapTime = now;
         if (scale > 1) {
-          isDragging = true;
-          movedDuringDrag = false;
-          startX = e.touches[0].clientX - panX;
-          startY = e.touches[0].clientY - panY;
+          isDragging = true; movedDuringDrag = false;
+          startX = e.touches[0].clientX - panX; startY = e.touches[0].clientY - panY;
         }
       }
     }, { passive: false });
@@ -425,26 +660,20 @@
       } else if (e.touches.length === 1 && isDragging && scale > 1) {
         e.preventDefault();
         movedDuringDrag = true;
-        panX = e.touches[0].clientX - startX;
-        panY = e.touches[0].clientY - startY;
+        panX = e.touches[0].clientX - startX; panY = e.touches[0].clientY - startY;
         updateTransform(false);
       }
     }, { passive: false });
 
-    lbImg.addEventListener('touchend', () => {
-      isDragging = false;
-      initialPinchDist = 0;
-    });
+    lbImg.addEventListener('touchend', () => { isDragging = false; initialPinchDist = 0; });
 
     function openLightbox(src) {
       const dlBtn = document.getElementById('download-btn');
       scale = 1; panX = 0; panY = 0;
       updateTransform(false);
-
       lightboxEl.classList.add('active');
       lbImg.src = src;
       lbImg.style.display = 'block';
-
       dlBtn.href = src.includes('/upload/') ? src.replace('/upload/', '/upload/fl_attachment/') : src;
     }
 
@@ -453,7 +682,9 @@
       movedDuringDrag = false;
     }
     function forceCloseLightbox() { lightboxEl.classList.remove('active'); }
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { forceCloseLightbox(); closeMenu(); } });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') { forceCloseLightbox(); closeMenu(); closeWrapped(); }
+    });
 
     async function loadGallery() {
       gallery.innerHTML = '';
